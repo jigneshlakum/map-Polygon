@@ -5,7 +5,7 @@
 export const MAP_CONFIG = {
   // TODO: अपना Google Maps API Key यहाँ add करें
   // Example: 'YOUR_GOOGLE_MAPS_API_KEY'
-  apiKey: 'AIzaSyDL9J82iDhcUWdQiuIvBYa0t5asrtz3Swk',
+  apiKey: 'YOUR_GOOGLE_MAPS_API_KEY', // Add your API key here
   
   // Default map settings
   defaultCenter: {
