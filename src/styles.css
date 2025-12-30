@@ -1,1 +1,43 @@
 /* You can add global styles to this file, and also import other style files */
+@import './styles/common.css';
+
+/* Angular Material Theme */
+@import '@angular/material/prebuilt-themes/indigo-pink.css';
+
+/* Dialog Overlay Styles */
+.save-map-dialog {
+  border-radius: var(--radius-lg) !important;
+  overflow: hidden;
+}
+
+.save-map-dialog .mat-mdc-dialog-container {
+  padding: 0 !important;
+  overflow: hidden !important;
+  max-width: 420px !important;
+  width: 100% !important;
+}
+
+/* Dialog Backdrop Overlay */
+.cdk-overlay-backdrop.cdk-overlay-backdrop-showing {
+  background-color: rgba(0, 0, 0, 0.5) !important;
+  backdrop-filter: blur(2px);
+}
+
+/* Toast/Snackbar Styles */
+.success-toast {
+  background-color: #4caf50 !important;
+  color: white !important;
+}
+
+.success-toast .mat-mdc-snack-bar-action {
+  color: white !important;
+}
+
+.error-toast {
+  background-color: #f44336 !important;
+  color: white !important;
+}
+
+.error-toast .mat-mdc-snack-bar-action {
+  color: white !important;
+}

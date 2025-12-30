@@ -1,0 +1,131 @@
+<div class="sidebar-container">
+  <!-- Path/Polygon Button Section -->
+  <mat-card class="controls-card">
+    <div class="controls-header">
+      <mat-icon class="controls-header-icon">edit</mat-icon>
+      <h3>Drawing Tools</h3>
+    </div>
+    <div class="controls-buttons">
+      <button 
+        mat-raised-button 
+        [color]="isPathPolygonActive ? 'accent' : 'primary'"
+        class="path-polygon-button"
+        (click)="onPathPolygonClick()"
+        [class.active]="isPathPolygonActive"
+      >
+        <mat-icon>timeline</mat-icon>
+        <span>Path or Polygon</span>
+      </button>
+      <button 
+        mat-stroked-button 
+        color="warn"
+        class="reset-button"
+        (click)="onResetClick()"
+        [disabled]="!hasSelectedShape"
+      >
+        <mat-icon>refresh</mat-icon>
+        <span>Reset</span>
+      </button>
+    </div>
+  </mat-card>
+
+  <!-- Search Section -->
+  <mat-card class="search-card">
+    <div class="search-header">
+      <mat-icon class="search-header-icon">search</mat-icon>
+      <h3>Search Location</h3>
+    </div>
+    <mat-form-field appearance="fill" class="search-input">
+      <mat-label>Search Location</mat-label>
+      <input
+        matInput
+        color="primary"
+        [(ngModel)]="searchQuery"
+        (keyup.enter)="onSearch()"
+        (keyup)="onSearchKeyPress($event)"
+        #searchInput
+        required
+      />
+      <!-- <mat-icon matPrefix class="search-prefix-icon">location_on</mat-icon> -->
+      <mat-icon matSuffix (click)="onSearch()" class="search-icon">search</mat-icon>
+    </mat-form-field>
+  </mat-card>
+
+  <!-- Shapes List Section -->
+  @if (shapesWithDetails && shapesWithDetails.length > 0) {
+    <mat-card class="shapes-list-card">
+      <div class="details-header">
+        <mat-icon class="details-header-icon">shapes</mat-icon>
+        <h3>Shape Details ({{ shapesWithDetails.length }})</h3>
+      </div>
+      
+      <div class="shapes-list">
+        @for (shapeDetail of shapesWithDetails; track shapeDetail.id) {
+          @if (shapeDetail) {
+            <mat-card class="shape-details-card">
+              <div class="shape-card-header">
+                <mat-chip [class]="'chip-' + shapeDetail.type" class="shape-type-chip">
+                  {{ formatShapeType(shapeDetail.type) }}
+                </mat-chip>
+                <button 
+                  mat-icon-button 
+                  class="delete-shape-button"
+                  (click)="onDeleteShape(shapeDetail, $event)"
+                  title="Delete shape"
+                >
+                  <mat-icon>delete</mat-icon>
+                </button>
+              </div>
+              
+              <div class="details-content">
+                @if (shapeDetail.type === 'polygon') {
+                  <div class="detail-row">
+                    <span class="detail-label">Area:</span>
+                    <span class="detail-value">{{ shapeDetail.areaFormatted }}</span>
+                  </div>
+                  <div class="detail-row">
+                    <span class="detail-label">Perimeter:</span>
+                    <span class="detail-value">{{ shapeDetail.perimeterFormatted }}</span>
+                  </div>
+                } @else if (shapeDetail.type === 'polyline') {
+                  <div class="detail-row">
+                    <span class="detail-label">Length:</span>
+                    <span class="detail-value">{{ shapeDetail.lengthFormatted }}</span>
+                  </div>
+                }
+                
+                <div class="detail-row">
+                  <span class="detail-label">Points:</span>
+                  <span class="detail-value">{{ shapeDetail.coordinates?.length || 0 }}</span>
+                </div>
+                
+                <div class="detail-row">
+                  <span class="detail-label">Center:</span>
+                  <span class="detail-value">
+                    {{ shapeDetail.centerLat?.toFixed(4) }}, {{ shapeDetail.centerLng?.toFixed(4) }}
+                  </span>
+                </div>
+              </div>
+            </mat-card>
+          }
+        }
+      </div>
+      
+      <!-- Common Save Button at the bottom for all shapes -->
+      <div class="common-save-button-container">
+        <button 
+          mat-raised-button 
+          color="primary"
+          class="save-selected-button"
+          (click)="onSaveSelectedShapes()"
+          [disabled]="shapesWithDetails.length === 0"
+        >
+          <mat-icon>save</mat-icon>
+          <span>Save All ({{ shapesWithDetails.length }})</span>
+        </button>
+      </div>
+    </mat-card>
+  }
+
+</div>
+

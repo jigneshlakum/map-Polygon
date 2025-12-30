@@ -1,0 +1,76 @@
+@if (shapeInfo) {
+  <div class="shape-details-panel">
+    <div class="panel-header">
+      <h3>Path or polygon</h3>
+      <div class="header-actions">
+        <button class="icon-button reset-button" title="Reset" (click)="onReset()">
+          <span>↻</span>
+        </button>
+      </div>
+    </div>
+    
+    
+    <div class="measurements-section">
+      @if (shapeInfo.type === 'polygon') {
+        <div class="measurement-item">
+          <div class="measurement-header">
+            <span class="measurement-label">Perimeter</span>
+            <span class="measurement-value">{{ formatDistance(shapeInfo.perimeter || 0) }}</span>
+            
+          </div>
+        </div>
+        
+        <div class="measurement-item">
+          <div class="measurement-header">
+            <span class="measurement-label">Area</span>
+            <span class="measurement-value">{{ formatArea(shapeInfo.area || 0) }}</span>
+            
+          </div>
+        </div>
+      }
+      
+      @if (shapeInfo.type === 'polyline') {
+        <div class="measurement-item">
+          <div class="measurement-header">
+            <span class="measurement-label">Length</span>
+            <span class="measurement-value">{{ formatDistance(shapeInfo.length || 0) }}</span>
+            
+          </div>
+        </div>
+      }
+    </div>
+    
+    <div class="divider"></div>
+    
+    <div class="advanced-measurements">
+      
+      @if (isAdvancedExpanded) {
+        <div class="advanced-content">
+          <div class="elevation-section">
+            <div class="elevation-header">
+              <span class="elevation-label">Elevation estimate</span>
+              
+            </div>
+            <div class="elevation-values">
+              <span>Min: {{ formatElevation(elevationData.min) }} |</span>
+              <span>Median: {{ formatElevation(elevationData.median) }} |</span>
+              <span>Max: {{ formatElevation(elevationData.max) }}</span>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+    
+    <div class="save-button-section">
+      <button class="save-button" (click)="onSaveToProject()">
+        <span class="save-icon">🔖</span>
+        <span>Save to project</span>
+      </button>
+    </div>
+  </div>
+} @else {
+  <div class="no-selection">
+    <p>No shape selected. Draw a polygon or path on the map to see details here.</p>
+  </div>
+}
+

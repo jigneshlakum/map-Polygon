@@ -1,0 +1,101 @@
+<div class="maps-list-container">
+  <mat-card class="maps-header-card">
+    <div class="header-content">
+      <div class="header-title">
+        <mat-icon class="header-icon">map</mat-icon>
+        <h1>Polygons Management</h1>
+      </div>
+      <button 
+        mat-raised-button 
+        color="primary" 
+        class="add-button"
+        (click)="onAddNewMap()"
+      >
+        <mat-icon>add</mat-icon>
+        <span>Add New Polygon</span>
+      </button>
+    </div>
+  </mat-card>
+
+  <mat-card class="maps-table-card">
+    @if (maps.length === 0) {
+      <div class="empty-state">
+        <mat-icon class="empty-icon">map</mat-icon>
+        <h2>No Polygons Found</h2>
+        <p>Create your first polygon by clicking "Add New Polygon" button</p>
+        <button 
+          mat-raised-button 
+          color="primary" 
+          (click)="onAddNewMap()"
+        >
+          <mat-icon>add</mat-icon>
+          <span>Add New Polygon</span>
+        </button>
+      </div>
+    } @else {
+      <table mat-table [dataSource]="maps" class="maps-table">
+        <!-- Name Column -->
+        <ng-container matColumnDef="name">
+          <th mat-header-cell *matHeaderCellDef>Polygon Name</th>
+          <td mat-cell *matCellDef="let map">
+            <div class="name-cell">
+              <mat-icon class="map-icon">location_on</mat-icon>
+              <span>{{ map.name || 'Unnamed Polygon' }}</span>
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- ID Column -->
+        <ng-container matColumnDef="id">
+          <th mat-header-cell *matHeaderCellDef>ID</th>
+          <td mat-cell *matCellDef="let map">
+            <div class="id-cell">
+              <mat-icon class="id-icon">tag</mat-icon>
+              <span>{{ map.id }}</span>
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Created At Column -->
+        <ng-container matColumnDef="createdAt">
+          <th mat-header-cell *matHeaderCellDef>Created At</th>
+          <td mat-cell *matCellDef="let map">
+            <div class="date-cell">
+              <mat-icon class="date-icon">schedule</mat-icon>
+              <span>{{ formatDate(map.createdAt) }}</span>
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Actions Column -->
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>Actions</th>
+          <td mat-cell *matCellDef="let map">
+            <div class="actions-cell">
+              <button 
+                mat-icon-button 
+                color="primary" 
+                title="Edit"
+                (click)="onEditMap(map.id)"
+              >
+                <mat-icon>edit</mat-icon>
+              </button>
+              <button 
+                mat-icon-button 
+                color="warn" 
+                title="Delete"
+                (click)="onDeleteMap(map.id)"
+              >
+                <mat-icon>delete</mat-icon>
+              </button>
+            </div>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="map-row"></tr>
+      </table>
+    }
+  </mat-card>
+</div>
+

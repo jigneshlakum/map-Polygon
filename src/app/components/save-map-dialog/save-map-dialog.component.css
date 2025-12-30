@@ -1,0 +1,173 @@
+.dialog-container {
+  width: 100%;
+  max-width: 420px;
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-lg);
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: linear-gradient(135deg, rgba(25, 118, 210, 0.08) 0%, rgba(21, 101, 192, 0.04) 100%);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  min-height: 48px;
+}
+
+.header-text {
+  flex: 1;
+  min-width: 0;
+}
+
+h2[mat-dialog-title] {
+  margin: 0;
+  font-size: var(--font-size-md);
+  color: var(--text-primary);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.close-button {
+  color: var(--text-secondary);
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  transition: all var(--transition-fast);
+}
+
+.close-button:hover {
+  background-color: rgba(0, 0, 0, 0.05);
+  color: var(--text-primary);
+}
+
+.close-button mat-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+}
+
+mat-dialog-content {
+  padding: var(--spacing-xl) var(--spacing-xl) var(--spacing-lg) var(--spacing-xl) !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.dialog-content {
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+.map-form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.name-input {
+  width: 100%;
+}
+
+.name-input ::ng-deep .mat-mdc-form-field {
+  width: 100%;
+}
+
+.name-input ::ng-deep .mat-mdc-text-field-wrapper {
+  padding: 0 16px !important;
+  background-color: rgba(255, 255, 255, 0.8) !important;
+  border-radius: var(--radius-md) !important;
+  backdrop-filter: blur(5px);
+  transition: all var(--transition-fast);
+}
+
+.name-input ::ng-deep .mat-mdc-text-field-wrapper:hover {
+  background-color: rgba(255, 255, 255, 0.95) !important;
+}
+
+.name-input ::ng-deep .mat-mdc-form-field-infix {
+  padding: 16px 0 !important;
+  min-height: 56px !important;
+}
+
+.name-input ::ng-deep .mat-mdc-text-field-input {
+  font-size: var(--font-size-md) !important;
+  padding: 0 !important;
+  color: var(--text-primary) !important;
+}
+
+.name-input ::ng-deep .mat-mdc-form-field-label {
+  color: var(--text-secondary) !important;
+}
+
+.name-input ::ng-deep .mat-mdc-form-field-label.mdc-floating-label--float-above {
+  color: var(--primary-color) !important;
+}
+
+.name-input ::ng-deep .mat-mdc-form-field-subscript-wrapper {
+  margin-top: var(--spacing-xs) !important;
+  padding: 0 !important;
+  height: auto !important;
+}
+
+.name-input ::ng-deep .mat-mdc-form-field-error {
+  font-size: var(--font-size-sm) !important;
+  color: #d32f2f !important;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--spacing-md);
+  padding: var(--spacing-lg) var(--spacing-xl) var(--spacing-xl) var(--spacing-xl) !important;
+  margin: 0 !important;
+  border-top: 1px solid rgba(0, 0, 0, 0.05);
+  background: rgba(255, 255, 255, 0.5);
+  backdrop-filter: blur(5px);
+  flex-shrink: 0;
+}
+
+.cancel-button {
+  color: var(--text-secondary);
+  font-weight: 500;
+  padding: var(--spacing-sm) var(--spacing-lg);
+  min-width: 80px;
+  transition: all var(--transition-fast);
+  text-transform: none;
+}
+
+.cancel-button:hover {
+  background-color: rgba(0, 0, 0, 0.04);
+}
+
+.save-button {
+  padding: var(--spacing-sm) var(--spacing-xl);
+  min-width: 120px;
+  font-weight: 500;
+  box-shadow: 0 2px 8px rgba(25, 118, 210, 0.25);
+  transition: all var(--transition-fast);
+  text-transform: none;
+  border-radius: var(--radius-md);
+}
+
+.save-button:hover:not(:disabled) {
+  box-shadow: 0 4px 12px rgba(25, 118, 210, 0.35);
+  transform: translateY(-1px);
+}
+
+.save-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+

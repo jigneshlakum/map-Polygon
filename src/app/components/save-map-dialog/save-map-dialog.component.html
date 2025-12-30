@@ -1,0 +1,45 @@
+<div class="dialog-container">
+  <div class="dialog-header">
+    <div class="header-text">
+      <h2 mat-dialog-title>{{ data && data.isEditMode ? 'Edit Polygon' : 'Save Polygon' }}</h2>
+    </div>
+  </div>
+  
+  <mat-dialog-content class="dialog-content">
+    <form [formGroup]="mapForm" class="map-form">
+      <mat-form-field appearance="fill" class="name-input">
+        <mat-label>Enter Name</mat-label>
+        <input
+          matInput
+          formControlName="name"
+          placeholder="Enter a unique name for your polygon"
+          required
+          autofocus
+        />
+        <mat-error *ngIf="mapForm.get('name')?.invalid && mapForm.get('name')?.touched">
+          {{ getErrorMessage() }}
+        </mat-error>
+      </mat-form-field>
+    </form>
+  </mat-dialog-content>
+
+  <mat-dialog-actions class="dialog-actions">
+    <button 
+      mat-button 
+      class="cancel-button"
+      (click)="onCancel()"
+    >
+      Cancel
+    </button>
+    <button 
+      mat-raised-button 
+      color="primary" 
+      class="save-button"
+      (click)="onSave()"
+      [disabled]="!mapForm.valid"
+    >
+      Save polygon
+    </button>
+  </mat-dialog-actions>
+</div>
+

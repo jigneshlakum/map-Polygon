@@ -1,0 +1,48 @@
+<div class="map-wrapper">
+  @if (isLoading) {
+    <div class="map-loading">
+      <div class="loading-spinner"></div>
+      <p>Loading Google Maps...</p>
+    </div>
+  }
+  
+  @if (errorMessage && !isLoading) {
+    <div class="map-error">
+      <h3>⚠️ Error</h3>
+      <p>{{ errorMessage }}</p>
+      @if (errorMessage.includes('API Key')) {
+        <div class="error-actions">
+          <a 
+            href="https://console.cloud.google.com/google/maps-apis" 
+            target="_blank"
+            class="error-link"
+          >
+            Get API Key
+          </a>
+          <a 
+            href="https://developers.google.com/maps/documentation/javascript/get-api-key" 
+            target="_blank"
+            class="error-link"
+          >
+            Documentation
+          </a>
+        </div>
+      }
+    </div>
+  }
+  
+  <div #mapContainer class="map-container" [class.hidden]="isLoading || errorMessage"></div>
+  
+        <!-- Drawing Tool Component - Separate component for drawing functionality -->
+        @if (map && mapInitialized) {
+          <app-drawing-tool 
+            #drawingTool
+            [map]="map"
+            (polygonComplete)="onPolygonComplete($event)"
+            (polylineComplete)="onPolylineComplete($event)"
+            (shapeSelected)="onShapeSelected($event)"
+            (drawnShapesChanged)="onDrawnShapesChanged($event)"
+          ></app-drawing-tool>
+        }
+</div>
+

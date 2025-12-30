@@ -1,0 +1,36 @@
+<div class="map-editor-container">
+  <!-- Left Sidebar -->
+  <aside class="left-sidebar">
+    <app-sidebar
+      [drawnShapes]="drawnShapes"
+      [selectedShapeInfo]="selectedShapeInfo"
+      [currentMapData]="currentMapData"
+      [isEditMode]="isEditMode"
+      (searchLocation)="onSearchLocation($event)"
+      (shapeSelected)="onShapeSelected($event)"
+      (pathPolygonClick)="onPathPolygonClick()"
+      (resetShape)="onResetShape()"
+    ></app-sidebar>
+  </aside>
+
+  <!-- Main Content Area -->
+  <main class="main-content-area">
+    <!-- Top Bar with Back Button -->
+    <div class="top-bar">
+      <button mat-icon-button (click)="onBack()" class="back-button" title="Back to Polygons List">
+        <mat-icon>arrow_back</mat-icon>
+      </button>
+      <h2>{{ isEditMode ? 'Edit Polygon' : 'Create New Polygon' }}</h2>
+    </div>
+
+    <!-- Map Section - Full Width -->
+    <div class="map-section">
+      <app-google-earth-map 
+        #mapComponent
+        [mapData]="currentMapData"
+        (drawnShapesChanged)="onDrawnShapesChanged($event)"
+      ></app-google-earth-map>
+    </div>
+  </main>
+</div>
+

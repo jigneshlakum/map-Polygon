@@ -1,0 +1,73 @@
+.app-container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  max-height: 100vh;
+  overflow: hidden;
+}
+
+/* Grid Layout - 12 columns: 8 for map, 4 for sidebar */
+.main-content-grid {
+  display: grid;
+  grid-template-columns: 8fr 4fr; /* 8 columns for map, 4 for sidebar */
+  gap: 0;
+  min-height: calc(100vh - 64px); /* Full height minus header */
+  width: 100%;
+  overflow: hidden;
+}
+
+.map-grid-section {
+  grid-column: 1 / 9; /* Takes 8 columns */
+  overflow: hidden;
+  background: var(--background-color);
+}
+
+.sidebar-grid-section {
+  grid-column: 9 / 13; /* Takes 4 columns */
+  background: var(--surface-color);
+  border-left: 1px solid var(--divider-color);
+  overflow-y: auto;
+  padding: var(--spacing-lg);
+}
+
+.sidebar-content {
+  height: 100%;
+}
+
+.sidebar-content h2 {
+  font-size: var(--font-size-xl);
+  color: var(--primary-color);
+  margin-bottom: var(--spacing-lg);
+  padding-bottom: var(--spacing-md);
+  border-bottom: 2px solid var(--primary-color);
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+  .main-content-grid {
+    grid-template-columns: 1fr; /* Single column on tablet/mobile */
+  }
+
+  .map-grid-section {
+    grid-column: 1;
+    min-height: 60vh;
+  }
+
+  .sidebar-grid-section {
+    grid-column: 1;
+    border-left: none;
+    border-top: 1px solid var(--divider-color);
+    max-height: 40vh;
+  }
+}
+
+@media (max-width: 768px) {
+  .sidebar-grid-section {
+    padding: var(--spacing-md);
+  }
+
+  .sidebar-content h2 {
+    font-size: var(--font-size-lg);
+  }
+}
+
