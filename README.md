@@ -1,59 +1,159 @@
-# Earthgoogle
+# Map Polygon Application
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 20.2.0.
+A comprehensive Angular application for drawing, managing, and editing geographic polygons and polylines on Google Maps.
 
-## Development server
+## Features
 
-To start a local development server, run:
+- 🗺️ **Interactive Map Drawing**: Draw multiple polygons and polylines on Google Maps
+- 📍 **Multiple Shapes Support**: Create and manage multiple shapes with individual details
+- 💾 **Local Storage**: Save and retrieve map data with shapes
+- ✏️ **Edit Mode**: Edit existing maps and shapes
+- 📊 **Shape Details**: View area, perimeter, length, center coordinates, and points count
+- 🎨 **Modern UI**: Beautiful and responsive user interface with Angular Material
+- 📱 **Responsive Design**: Works seamlessly on desktop and mobile devices
 
+## Tech Stack
+
+- **Angular** (Latest version)
+- **Google Maps API**
+- **Angular Material**
+- **TypeScript**
+- **RxJS**
+
+## Installation
+
+1. Clone the repository:
+```bash
+git clone https://github.com/jigneshlakum/map-Polygon.git
+cd map-Polygon
+```
+
+2. Install dependencies:
+```bash
+npm install
+```
+
+3. Configure Google Maps API Key:
+   - Add your Google Maps API key in the appropriate configuration file
+   - Make sure to enable Maps JavaScript API in Google Cloud Console
+
+4. Run the development server:
 ```bash
 ng serve
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+5. Open your browser and navigate to `http://localhost:4200`
 
-## Code scaffolding
+## Usage
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+### Creating Shapes
 
-```bash
-ng generate component component-name
+1. Click on "Create New Polygon" button
+2. Select "Path or Polygon" mode
+3. Draw shapes on the map
+4. View shape details in the sidebar
+5. Click "Save All" to save all shapes with a common name
+
+### Editing Shapes
+
+1. Go to the Maps List page
+2. Click the edit icon on any saved map
+3. Modify shapes as needed
+4. Click "Save All" to update
+
+### Shape Details
+
+Each shape displays:
+- **Area** (for polygons): in m² or km²
+- **Perimeter** (for polygons): in meters or kilometers
+- **Length** (for polylines): in meters or kilometers
+- **Points**: Number of coordinate points
+- **Center**: Latitude and Longitude
+
+## Data Structure
+
+The application saves data in the following format:
+
+```json
+{
+  "geographicId": 0,
+  "geographyCode": "",
+  "geographyName": "Map Name",
+  "isActive": true,
+  "geographicMainChildren": [
+    {
+      "geographicmainchildId": 0,
+      "geographicId": 0,
+      "centerLat": 0,
+      "centerLng": 0,
+      "points": "3",
+      "area": "18390000",
+      "perimeter": "22030",
+      "geographicMasterChild": [
+        {
+          "geographicchildId": 0,
+          "geographicmainchildId": 0,
+          "geographicId": 0,
+          "latitude": 0,
+          "longitude": 0
+        }
+      ]
+    }
+  ]
+}
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Project Structure
 
-```bash
-ng generate --help
+```
+src/
+├── app/
+│   ├── components/
+│   │   ├── drawing-tool/          # Drawing tools component
+│   │   ├── google-earth-map/      # Main map component
+│   │   ├── sidebar/               # Sidebar with shape details
+│   │   ├── map-editor/            # Map editor page
+│   │   ├── maps-list/             # Maps listing page
+│   │   └── save-map-dialog/       # Save dialog component
+│   ├── services/
+│   │   ├── map.service.ts         # Map state management
+│   │   └── maps.service.ts        # Maps data service
+│   └── config/
+│       └── map.config.ts          # Map configuration
+└── styles/
+    └── common.css                 # Common styles
 ```
 
-## Building
+## Key Features Implementation
 
-To build the project run:
+- **Multiple Shapes**: Support for creating and managing multiple shapes simultaneously
+- **Edit Mode**: Full CRUD operations for saved maps
+- **Auto Zoom**: Automatic zoom to fit all shapes when editing
+- **Scroll Management**: Sidebar-only scrolling for better UX
+- **Payload Structure**: Custom geographic payload format for backend integration
+
+## Development
+
+### Build for Production
 
 ```bash
-ng build
+ng build --configuration production
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
+### Running Tests
 
 ```bash
 ng test
 ```
 
-## Running end-to-end tests
+## License
 
-For end-to-end (e2e) testing, run:
+This project is private and proprietary.
 
-```bash
-ng e2e
-```
+## Author
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+Jignesh Lakum
 
-## Additional Resources
+## Repository
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+https://github.com/jigneshlakum/map-Polygon.git
