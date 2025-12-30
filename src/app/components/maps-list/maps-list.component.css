@@ -1,21 +1,22 @@
 .maps-list-container {
-  padding: var(--spacing-lg);
-  max-width: 1400px;
-  margin: 0 auto;
+  padding: 0;
+  width: 100%;
   min-height: calc(100vh - 64px);
 }
 
 .maps-header-card {
   margin-bottom: var(--spacing-lg);
   box-shadow: var(--shadow-md);
-  border-radius: var(--radius-md);
+  border-radius: 0;
+  width: 100%;
 }
 
 .header-content {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: var(--spacing-md);
+  padding: var(--spacing-md) var(--spacing-lg);
+  width: 100%;
 }
 
 .header-title {
@@ -53,8 +54,9 @@
 
 .maps-table-card {
   box-shadow: var(--shadow-md);
-  border-radius: var(--radius-md);
+  border-radius: 0;
   overflow: hidden;
+  margin: 0 var(--spacing-lg) var(--spacing-lg) var(--spacing-lg);
 }
 
 .maps-table {
@@ -129,19 +131,55 @@
   margin: 0 var(--spacing-xs);
 }
 
-.id-cell,
+.code-cell,
 .date-cell {
   display: flex;
   align-items: center;
   gap: var(--spacing-sm);
 }
 
-.id-icon,
+.code-icon,
 .date-icon {
   font-size: 18px;
   width: 18px;
   height: 18px;
   color: var(--text-secondary);
+}
+
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-xxl);
+  color: var(--text-secondary);
+}
+
+.loading-icon {
+  font-size: 48px;
+  width: 48px;
+  height: 48px;
+  margin-bottom: var(--spacing-md);
+  animation: spin 2s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.chip-active {
+  background-color: #4caf50 !important;
+  color: white !important;
+}
+
+.chip-inactive {
+  background-color: #f44336 !important;
+  color: white !important;
 }
 
 .actions-cell {
@@ -182,13 +220,18 @@
 /* Responsive Design */
 @media (max-width: 1024px) {
   .maps-list-container {
-    padding: var(--spacing-md);
+    padding: 0;
   }
 
   .header-content {
     flex-direction: column;
     gap: var(--spacing-md);
     align-items: flex-start;
+    padding: var(--spacing-md) var(--spacing-lg);
+  }
+
+  .maps-table-card {
+    margin: 0 var(--spacing-md) var(--spacing-lg) var(--spacing-md);
   }
 
   .add-button {

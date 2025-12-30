@@ -8,8 +8,16 @@ import { MatCardModule } from '@angular/material/card';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-import { MapsService, MapData, MapDataWithShapes } from '../../services/maps.service';
+import { GeographyApiService } from '../../services/geography-api.service';
 import { Subscription } from 'rxjs';
+
+export interface GeographicListItem {
+  geographicId: number;
+  geographyCode: string;
+  geographyName: string;
+  createdOn: string;
+  isActive: boolean;
+}
 
 @Component({
   selector: 'app-maps-list',
@@ -29,25 +37,19 @@ import { Subscription } from 'rxjs';
   styleUrl: './maps-list.component.css'
 })
 export class MapsListComponent implements OnInit, OnDestroy {
-  displayedColumns: string[] = ['name', 'id', 'createdAt', 'actions'];
-  maps: MapData[] = [];
+  displayedColumns: string[] = ['geographyCode', 'geographyName', 'createdOn', 'isActive', 'actions'];
+  maps: GeographicListItem[] = [];
+  isLoading = false;
   private mapsSubscription?: Subscription;
 
   constructor(
-    private mapsService: MapsService,
     private router: Router,
+    private geographyApiService: GeographyApiService,
     private snackBar: MatSnackBar
   ) {}
 
   ngOnInit(): void {
-    this.mapsSubscription = this.mapsService.maps$.subscribe(maps => {
-      // Show all main map entries (MapDataWithShapes with shapes array, or MapData with coordinates)
-      // Individual shapes from MapDataWithShapes.shapes array are not shown separately
-      this.maps = maps.filter((map: any) => {
-        // Show MapDataWithShapes (has 'shapes' array) or MapData (has 'coordinates')
-        return (map.shapes && Array.isArray(map.shapes)) || map.coordinates;
-      });
-    });
+    this.loadGeographicData();
   }
 
   ngOnDestroy(): void {
@@ -56,113 +58,145 @@ export class MapsListComponent implements OnInit, OnDestroy {
     }
   }
 
+  /**
+   * Load geographic data from API
+   */
+  loadGeographicData(): void {
+    this.isLoading = true;
+    
+    this.geographyApiService.getAllGeographic().subscribe({
+      next: (response) => {
+        this.isLoading = false;
+        console.log('=== Geographic Data Loaded ===');
+        console.log(JSON.stringify(response, null, 2));
+        
+        if (response.status === true && response.data) {
+          // Transform API data to list format
+          this.maps = (response.data as any[]).map((item: any) => ({
+            geographicId: item.geographicId,
+            geographyCode: item.geographyCode || '',
+            geographyName: item.geographyName || '',
+            createdOn: item.createdOn || '',
+            isActive: item.isActive !== undefined ? item.isActive : true
+          }));
+          
+          console.log('Maps List:', this.maps);
+        } else {
+          this.snackBar.open(
+            response.message || 'Failed to load geographic data',
+            'Close',
+            {
+              duration: 3000,
+              horizontalPosition: 'right',
+              verticalPosition: 'top',
+              panelClass: ['error-toast']
+            }
+          );
+          this.maps = [];
+        }
+      },
+      error: (error) => {
+        this.isLoading = false;
+        console.error('Error loading geographic data:', error);
+        this.snackBar.open(
+          error.message || 'Failed to connect to server. Please try again.',
+          'Close',
+          {
+            duration: 4000,
+            horizontalPosition: 'right',
+            verticalPosition: 'top',
+            panelClass: ['error-toast']
+          }
+        );
+        this.maps = [];
+      }
+    });
+  }
+
+  /**
+   * Format date for display
+   */
+  formatDate(dateString: string): string {
+    if (!dateString) {
+      return 'N/A';
+    }
+    try {
+      const date = new Date(dateString);
+      return date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    } catch (error) {
+      return dateString;
+    }
+  }
+
+  /**
+   * Get status badge class
+   */
+  getStatusClass(isActive: boolean): string {
+    return isActive ? 'chip-active' : 'chip-inactive';
+  }
+
+  /**
+   * Get status text
+   */
+  getStatusText(isActive: boolean): string {
+    return isActive ? 'Active' : 'Inactive';
+  }
+
   onAddNewMap(): void {
     this.router.navigate(['/map-editor']);
   }
 
-  onEditMap(id: string): void {
-    this.router.navigate(['/map-editor', id]);
+  onEditMap(id: number): void {
+    this.router.navigate(['/map-editor', id.toString()]);
   }
 
-  onDeleteMap(id: string): void {
-    try {
-      const deleted = this.mapsService.deleteMap(id);
-      if (deleted) {
-        // Show success toast
-        this.snackBar.open('Polygon deleted successfully!', 'Close', {
-          duration: 3000,
-          horizontalPosition: 'right',
-          verticalPosition: 'top',
-          panelClass: ['success-toast']
-        });
-      } else {
-        throw new Error('Polygon not found');
-      }
-    } catch (error: any) {
-      console.error('Error deleting polygon:', error);
-      
-      // Show error toast
-      this.snackBar.open(
-        error?.message || 'Failed to delete polygon. Please try again.',
-        'Close',
-        {
-          duration: 4000,
-          horizontalPosition: 'right',
-          verticalPosition: 'top',
-          panelClass: ['error-toast']
+  onDeleteMap(id: number): void {
+    if (confirm('Are you sure you want to delete this geographic data?')) {
+      this.isLoading = true;
+      this.geographyApiService.deleteGeographic(id).subscribe({
+        next: (response) => {
+          this.isLoading = false;
+          if (response.status === true) {
+            this.snackBar.open(
+              response.message || 'Geographic data deleted successfully',
+              'Close',
+              {
+                duration: 3000,
+                horizontalPosition: 'right',
+                verticalPosition: 'top',
+                panelClass: ['success-toast']
+              }
+            );
+            // Reload data after deletion
+            this.loadGeographicData();
+          } else {
+            this.snackBar.open(
+              response.message || 'Failed to delete geographic data',
+              'Close',
+              {
+                duration: 3000,
+                horizontalPosition: 'right',
+                verticalPosition: 'top',
+                panelClass: ['error-toast']
+              }
+            );
+          }
+        },
+        error: (error) => {
+          this.isLoading = false;
+          console.error('Error deleting geographic data:', error);
+          this.snackBar.open(
+            error.message || 'Failed to delete. Please try again.',
+            'Close',
+            {
+              duration: 4000,
+              horizontalPosition: 'right',
+              verticalPosition: 'top',
+              panelClass: ['error-toast']
+            }
+          );
         }
-      );
+      });
     }
-  }
-
-  formatDate(dateString: string): string {
-    const date = new Date(dateString);
-    return date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  }
-
-  formatMeasurement(map: MapData | MapDataWithShapes | any): string {
-    // If it's MapDataWithShapes, show total shapes count or aggregate measurement
-    if (map.shapes && Array.isArray(map.shapes)) {
-      return `${map.shapes.length} shape(s)`;
-    }
-
-    // For MapData, infer type: polygon if area exists, polyline if length exists, otherwise check shapeType (backward compatibility)
-    const isPolygon = map.area !== undefined || (map.shapeType === 'polygon' && !map.length);
-    
-    if (isPolygon) {
-      const area = map.area || 0;
-      if (area < 10000) {
-        return `${area.toFixed(2)} m²`;
-      }
-      return `${(area / 1000000).toFixed(2)} km²`;
-    } else {
-      const length = map.length || 0;
-      if (length < 1000) {
-        return `${length.toFixed(2)} m`;
-      }
-      return `${(length / 1000).toFixed(2)} km`;
-    }
-  }
-
-  getShapeType(map: MapData | MapDataWithShapes | any): string {
-    // If it's MapDataWithShapes, return 'multiple'
-    if (map.shapes && Array.isArray(map.shapes) && map.shapes.length > 0) {
-      return 'multiple';
-    }
-
-    // For MapData, infer type: polygon if area exists, polyline if length exists, otherwise check shapeType (backward compatibility)
-    const isPolygon = map.area !== undefined || (map.shapeType === 'polygon' && !map.length);
-    return isPolygon ? 'polygon' : 'polyline';
-  }
-
-  getPointsCount(map: MapData | MapDataWithShapes | any): number {
-    // If it's MapDataWithShapes, return total points from all shapes
-    if (map.shapes && Array.isArray(map.shapes)) {
-      return map.shapes.reduce((total: number, shape: any) => {
-        return total + (shape.coordinates ? shape.coordinates.length : 0);
-      }, 0);
-    }
-
-    // For MapData, return coordinates count
-    return map.coordinates ? map.coordinates.length : 0;
-  }
-
-  getCenterLat(map: MapData | MapDataWithShapes | any): number {
-    // If it's MapDataWithShapes, calculate average center from all shapes
-    if (map.shapes && Array.isArray(map.shapes) && map.shapes.length > 0) {
-      const totalLat = map.shapes.reduce((sum: number, shape: any) => sum + (shape.centerLat || 0), 0);
-      return totalLat / map.shapes.length;
-    }
-    return map.centerLat || 0;
-  }
-
-  getCenterLng(map: MapData | MapDataWithShapes | any): number {
-    // If it's MapDataWithShapes, calculate average center from all shapes
-    if (map.shapes && Array.isArray(map.shapes) && map.shapes.length > 0) {
-      const totalLng = map.shapes.reduce((sum: number, shape: any) => sum + (shape.centerLng || 0), 0);
-      return totalLng / map.shapes.length;
-    }
-    return map.centerLng || 0;
   }
 }
-

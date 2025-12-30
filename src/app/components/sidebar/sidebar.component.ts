@@ -13,6 +13,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MapService } from '../../services/map.service';
 import { MapsService } from '../../services/maps.service';
+import { GeographyApiService, GeographyPayload, ApiStatus } from '../../services/geography-api.service';
 import { SaveMapDialogComponent } from '../save-map-dialog/save-map-dialog.component';
 import { MAP_CONFIG } from '../../config/map.config';
 import { Subscription } from 'rxjs';
@@ -53,13 +54,17 @@ export class SidebarComponent implements OnInit, AfterViewInit, OnDestroy, OnCha
   isPathPolygonActive = false;
   hasSelectedShape = false;
   shapesWithDetails: any[] = []; // Store shapes with calculated details
+  apiStatus: ApiStatus = ApiStatus.IDLE;
+  isLoading = false;
   private searchSubscription?: Subscription;
   private pathPolygonSubscription?: Subscription;
   private selectedShapeSubscription?: Subscription;
+  private apiStatusSubscription?: Subscription;
 
   constructor(
     private mapService: MapService,
     private mapsService: MapsService,
+    private geographyApiService: GeographyApiService,
     private dialog: MatDialog,
     private router: Router,
     private snackBar: MatSnackBar
@@ -87,6 +92,12 @@ export class SidebarComponent implements OnInit, AfterViewInit, OnDestroy, OnCha
     // Subscribe to selected shape changes to enable/disable reset button
     this.selectedShapeSubscription = this.mapService.selectedShape$.subscribe(shape => {
       this.hasSelectedShape = !!shape;
+    });
+
+    // Subscribe to API status changes
+    this.apiStatusSubscription = this.geographyApiService.status$.subscribe(status => {
+      this.apiStatus = status;
+      this.isLoading = status === ApiStatus.LOADING;
     });
     
     // Initialize shapes with details
@@ -332,105 +343,24 @@ export class SidebarComponent implements OnInit, AfterViewInit, OnDestroy, OnCha
       console.log('=== Payload Structure ===');
       console.log(JSON.stringify(payload, null, 2));
 
-      // Save payload to localStorage with the new structure
-      try {
-        // Get existing payloads from localStorage (if any)
-        const existingPayloads = localStorage.getItem('geographicPayloads');
-        let payloadsArray: any[] = [];
-        
-        if (existingPayloads) {
-          payloadsArray = JSON.parse(existingPayloads);
-        }
+      // Convert payload to GeographyPayload format for API
+      const geographyPayload: GeographyPayload = {
+        geographicId: this.isEditMode && this.currentMapData ? (typeof this.currentMapData.id === 'number' ? this.currentMapData.id : 0) : 0,
+        geographyCode: '',
+        geographyName: mapName,
+        isActive: true,
+        geographicMainChildren: geographicMainChildren.map(child => ({
+          ...child,
+          centerLat: typeof child.centerLat === 'string' ? parseFloat(child.centerLat) || 0 : child.centerLat,
+          centerLng: typeof child.centerLng === 'string' ? parseFloat(child.centerLng) || 0 : child.centerLng
+        }))
+      };
 
-        if (this.isEditMode && this.currentMapData && this.currentMapData.id) {
-          // Update existing payload
-          const index = payloadsArray.findIndex((p: any) => p.geographicId === this.currentMapData.id);
-          if (index !== -1) {
-            payloadsArray[index] = payload;
-            console.log('=== Payload Updated Successfully ===');
-          } else {
-            payloadsArray.push(payload);
-            console.log('=== New Payload Created (ID not found, adding as new) ===');
-          }
-        } else {
-          // Create new payload with generated ID
-          const newId = Date.now();
-          payload.geographicId = newId;
-          // Update geographicId in all children
-          payload.geographicMainChildren.forEach((child: any) => {
-            child.geographicId = newId;
-            child.geographicMasterChild.forEach((grandChild: any) => {
-              grandChild.geographicId = newId;
-            });
-          });
-          payloadsArray.push(payload);
-          console.log('=== New Payload Created Successfully ===');
-        }
+      // Call API to save data
+      this.saveToApi(geographyPayload);
 
-        // Save to localStorage
-        localStorage.setItem('geographicPayloads', JSON.stringify(payloadsArray));
-        
-        console.log('=== Payload Saved to Local Storage ===');
-        console.log('Local Storage Key: geographicPayloads');
-        console.log('Total Payloads:', payloadsArray.length);
-        console.log('===================================');
-        
-        // Show success toast
-        this.snackBar.open(
-          `${payload.geographicMainChildren.length} shape(s) saved successfully!`, 
-          'Close', 
-          {
-            duration: 3000,
-            horizontalPosition: 'right',
-            verticalPosition: 'top',
-            panelClass: ['success-toast']
-          }
-        );
-
-        // Also save to maps service for backward compatibility
-        // Convert payload to MapDataWithShapes format for existing functionality
-        const shapesDataForService = selectedShapeDetails.map((shapeDetail) => {
-          const coordinates = (shapeDetail.coordinates || []).map((coord: any) => ({
-            lat: coord.lat || coord.latitude || 0,
-            lng: coord.lng || coord.longitude || 0
-          }));
-
-          const shapeData: any = {
-            centerLat: shapeDetail.centerLat || 0,
-            centerLng: shapeDetail.centerLng || 0,
-            coordinates: coordinates,
-            points: coordinates.length,
-            shapeType: shapeDetail.type || (shapeDetail.area ? 'polygon' : 'polyline')
-          };
-
-          if (shapeDetail.type === 'polygon') {
-            shapeData.area = shapeDetail.area || 0;
-            shapeData.perimeter = shapeDetail.perimeter || 0;
-          }
-
-          if (shapeDetail.type === 'polyline') {
-            shapeData.length = shapeDetail.length || 0;
-          }
-
-          return shapeData;
-        });
-
-        // Save to maps service for listing page compatibility
-        if (this.isEditMode && this.currentMapData && this.currentMapData.id) {
-          this.mapsService.updateMapWithShapes(this.currentMapData.id.toString(), mapName, shapesDataForService);
-        } else {
-          this.mapsService.createMapWithShapes(mapName, shapesDataForService);
-        }
-
-        // Navigate to listing page after saving
-        setTimeout(() => {
-          this.router.navigate(['/']);
-        }, 500);
-
-      } catch (storageError) {
-        console.error('Error saving to localStorage:', storageError);
-        throw new Error('Failed to save payload to local storage');
-      }
+      // Also save to localStorage as backup
+      this.saveToLocalStorage(payload, mapName, selectedShapeDetails);
       
     } catch (error: any) {
       console.error('Error saving selected shapes:', error);
@@ -446,6 +376,149 @@ export class SidebarComponent implements OnInit, AfterViewInit, OnDestroy, OnCha
           panelClass: ['error-toast']
         }
       );
+    }
+  }
+
+  /**
+   * Save data to API
+   */
+  private saveToApi(payload: GeographyPayload): void {
+    this.isLoading = true;
+
+    const apiCall = this.isEditMode && payload.geographicId > 0
+      ? this.geographyApiService.updateGeographic(payload.geographicId, payload)
+      : this.geographyApiService.addGeographic(payload);
+
+    apiCall.subscribe({
+      next: (response: any) => {
+        console.log('=== API Response ===');
+        console.log(JSON.stringify(response, null, 2));
+        
+        if (response.status === true) {
+          // Show success message from API response
+          this.snackBar.open(
+            response.message || `Successfully ${this.isEditMode ? 'updated' : 'saved'} ${payload.geographicMainChildren.length} shape(s)!`,
+            'Close',
+            {
+              duration: 3000,
+              horizontalPosition: 'right',
+              verticalPosition: 'top',
+              panelClass: ['success-toast']
+            }
+          );
+
+          // Navigate to listing page after successful save
+          setTimeout(() => {
+            this.router.navigate(['/']);
+          }, 500);
+        } else {
+          // Show error message from API response
+          this.snackBar.open(
+            response.message || response.error || 'Failed to save data',
+            'Close',
+            {
+              duration: 4000,
+              horizontalPosition: 'right',
+              verticalPosition: 'top',
+              panelClass: ['error-toast']
+            }
+          );
+        }
+      },
+      error: (error) => {
+        console.error('API Error:', error);
+        this.snackBar.open(
+          error.message || 'Failed to connect to server. Please try again.',
+          'Close',
+          {
+            duration: 4000,
+            horizontalPosition: 'right',
+            verticalPosition: 'top',
+            panelClass: ['error-toast']
+          }
+        );
+      },
+      complete: () => {
+        this.isLoading = false;
+      }
+    });
+  }
+
+  /**
+   * Save data to localStorage as backup
+   */
+  private saveToLocalStorage(payload: any, mapName: string, selectedShapeDetails: any[]): void {
+    try {
+      // Get existing payloads from localStorage (if any)
+      const existingPayloads = localStorage.getItem('geographicPayloads');
+      let payloadsArray: any[] = [];
+      
+      if (existingPayloads) {
+        payloadsArray = JSON.parse(existingPayloads);
+      }
+
+      if (this.isEditMode && this.currentMapData && this.currentMapData.id) {
+        // Update existing payload
+        const index = payloadsArray.findIndex((p: any) => p.geographicId === this.currentMapData.id);
+        if (index !== -1) {
+          payloadsArray[index] = payload;
+          console.log('=== Payload Updated in Local Storage ===');
+        } else {
+          payloadsArray.push(payload);
+          console.log('=== New Payload Added to Local Storage ===');
+        }
+      } else {
+        // Create new payload with generated ID
+        const newId = Date.now();
+        payload.geographicId = newId;
+        // Update geographicId in all children
+        payload.geographicMainChildren.forEach((child: any) => {
+          child.geographicId = newId;
+          child.geographicMasterChild.forEach((grandChild: any) => {
+            grandChild.geographicId = newId;
+          });
+        });
+        payloadsArray.push(payload);
+        console.log('=== New Payload Added to Local Storage ===');
+      }
+
+      // Save to localStorage
+      localStorage.setItem('geographicPayloads', JSON.stringify(payloadsArray));
+      
+      // Also save to maps service for listing page compatibility
+      const shapesDataForService = selectedShapeDetails.map((shapeDetail) => {
+        const coordinates = (shapeDetail.coordinates || []).map((coord: any) => ({
+          lat: coord.lat || coord.latitude || 0,
+          lng: coord.lng || coord.longitude || 0
+        }));
+
+        const shapeData: any = {
+          centerLat: shapeDetail.centerLat || 0,
+          centerLng: shapeDetail.centerLng || 0,
+          coordinates: coordinates,
+          points: coordinates.length,
+          shapeType: shapeDetail.type || (shapeDetail.area ? 'polygon' : 'polyline')
+        };
+
+        if (shapeDetail.type === 'polygon') {
+          shapeData.area = shapeDetail.area || 0;
+          shapeData.perimeter = shapeDetail.perimeter || 0;
+        }
+
+        if (shapeDetail.type === 'polyline') {
+          shapeData.length = shapeDetail.length || 0;
+        }
+
+        return shapeData;
+      });
+
+      if (this.isEditMode && this.currentMapData && this.currentMapData.id) {
+        this.mapsService.updateMapWithShapes(this.currentMapData.id.toString(), mapName, shapesDataForService);
+      } else {
+        this.mapsService.createMapWithShapes(mapName, shapesDataForService);
+      }
+    } catch (storageError) {
+      console.error('Error saving to localStorage:', storageError);
     }
   }
 
@@ -470,6 +543,9 @@ export class SidebarComponent implements OnInit, AfterViewInit, OnDestroy, OnCha
     }
     if (this.selectedShapeSubscription) {
       this.selectedShapeSubscription.unsubscribe();
+    }
+    if (this.apiStatusSubscription) {
+      this.apiStatusSubscription.unsubscribe();
     }
   }
 

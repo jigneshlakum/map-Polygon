@@ -25,19 +25,21 @@
 
 /* Toast/Snackbar Styles */
 .success-toast {
-  background-color: #4caf50 !important;
+  background-color: #10b981 !important; /* Emerald Green */
   color: white !important;
 }
 
 .success-toast .mat-mdc-snack-bar-action {
   color: white !important;
+  font-weight: 500 !important;
 }
 
 .error-toast {
-  background-color: #f44336 !important;
+  background-color: #ef4444 !important; /* Red-500 */
   color: white !important;
 }
 
 .error-toast .mat-mdc-snack-bar-action {
   color: white !important;
+  font-weight: 500 !important;
 }
